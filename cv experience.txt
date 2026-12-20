@@ -1,0 +1,1563 @@
+Ese botón simplemente hace:
+
+window.print();
+
+Sí.
+
+Aunque diga imprimir.
+
+Porque Chrome, Edge, Firefox...
+
+Todos tienen
+
+Guardar como PDF
+
+Entonces realmente el botón hace:
+
+Descargar CV
+↓
+window.print()
+↓
+Guardar como PDF
+
+Y listo.
+
+No ocupas generar un PDF aparte.
+
+Ejemplo
+<header class="cv-toolbar">
+
+    <button onclick="downloadCV()">
+        📄 Descargar CV
+    </button>
+
+</header>
+function downloadCV(){
+
+    window.print();
+
+}
+
+Y como ya hiciste:
+
+@media print
+@page
+
+queda precioso.
+
+Incluso esconder el botón
+@media print{
+
+    .cv-toolbar{
+
+        display:none;
+
+    }
+
+}
+
+Entonces:
+
+Pantalla
+
+[ Descargar ]
+
+Impresión
+
+(no aparece)
+
+Queda limpio.
+
+Lo del iframe
+
+Yo haría esto:
+
+feed/
+
+    cv.html
+
+Y en tu SPA
+
+<iframe
+
+src="feed/cv.html"
+
+></iframe>
+
+Funciona perfecto.
+
+Si luego quieres cargar sólo un DIV
+
+Aquí es donde entra lo que decías de leer sólo el <body>.
+
+Se puede hacer.
+
+async function loadCV(){
+
+    const html = await fetch("feed/cv.html")
+        .then(r=>r.text());
+
+    const doc = new DOMParser()
+        .parseFromString(html,"text/html");
+
+    document.querySelector("#viewer")
+        .innerHTML = doc.body.innerHTML;
+
+}
+
+O aún mejor.
+
+Dentro del CV haces
+
+<body>
+
+<div id="cv">
+
+....
+
+</div>
+
+</body>
+
+Y cargas sólo:
+
+const cv =
+doc.querySelector("#cv");
+
+viewer.innerHTML =
+cv.outerHTML;
+
+Así no duplicas:
+
+html
+body
+head
+
+Sólo el contenido.
+
+Eso es bastante común en SPAs.
+
+Yo incluso haría otra cosa
+
+Como ya tienes JSON...
+
+profile.json
+
+experience.json
+
+skills.json
+
+education.json
+
+el CV podría construirse automáticamente.
+
+Entonces:
+
+Perfil
+
+↓
+
+Feed
+
+↓
+
+CV
+
+↓
+
+Portfolio
+
+todos leen
+
+profile.json
+
+y nunca escribes dos veces el mismo dato.
+
+Si cambias:
+
+Experiencia:
+2 años
+
+se actualiza en:
+
+CV
+Perfil
+Feed
+
+automáticamente.
+
+----
+
+
+
+
+
+empezaste con HTML y CSS;
+luego hiciste hash routing;
+después JSON;
+ahora estás pensando en componentes reutilizables, loaders, markdown, impresión del CV y una plantilla SPA.
+
+
+
+
+
+----
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+----
+
+
+ozclef-spa/
+
+├── css/
+│   ├── spa.css
+│   ├── layout.css
+│   └── theme.css
+│
+├── js/
+│   ├── router.js
+│   ├── fetch.js
+│   ├── render.js
+│   ├── modal.js
+│   ├── markdown.js
+│   └── app.js
+│
+├── components/
+│   ├── header.html
+│   ├── footer.html
+│   └── sidebar.html
+│
+├── templates/
+│   ├── feed.html
+│   ├── profile.html
+│   └── cv.html
+│
+└── data/
+    ├── profile.json
+    └── posts.json
+
+Y luego en un proyecto nuevo hacer literalmente:
+
+<script src="ozclef-spa/js/app.js"></script>
+<link rel="stylesheet" href="ozclef-spa/css/spa.css">
+
+Y ya tener:
+
+✅ Router por hash.
+✅ Header.
+✅ Sidebar.
+✅ Temas.
+✅ Loader.
+✅ Componentes.
+✅ Lectura de JSON.
+✅ Markdown.
+✅ Lazy loading.
+
+Eso es una biblioteca. Aunque sea tuya.
+
+----
+
+Incluso podrías tener una plantilla base
+
+Algo así:
+
+<body>
+
+<header id="header"></header>
+
+<div id="layout">
+
+    <aside id="left"></aside>
+
+    <main id="app"></main>
+
+    <aside id="right"></aside>
+
+</div>
+
+<footer id="footer"></footer>
+
+</body>
+
+Y un solo JS hace:
+
+loadComponent("header");
+loadComponent("footer");
+loadRoute();
+
+Eso ya empieza a parecerse a cómo funcionan varios frameworks.
+
+---
+
+loadRoute();
+render();
+fetch();
+innerHTML;
+
+Cuando veas esto:
+
+function Header() {
+    return <header>Hola</header>;
+}
+
+vas a pensar:
+
+"Ah... esto es un componente."
+
+Y cuando veas:
+
+<Route path="/cv" element={<CV />} />
+
+vas a decir:
+
+"Es mi router, pero con otra sintaxis."
+
+Y cuando veas:
+
+const [user, setUser] = useState({});
+
+
+
+
+Básicamente React, Vue, Angular, etc., empiezan con algo parecido a esto:
+
+<body>
+
+<header id="header"></header>
+
+<div id="layout">
+
+    <aside id="left"></aside>
+
+    <main id="app"></main>
+
+    <aside id="right"></aside>
+
+</div>
+
+<footer id="footer"></footer>
+
+</body>
+
+Y tu router hace algo como:
+
+async function viewRoute(path){
+
+    const html = await fetch(path).then(r=>r.text());
+
+    app.innerHTML = html;
+
+}
+
+O sea, #app cambia, mientras el header, los asides y el footer permanecen.
+
+Si además usas:
+
+window.addEventListener("hashchange", render);
+
+y
+
+location.hash = "#/cv";
+
+ya tienes el patrón base de una SPA.
+
+GitHub Pages y Vercel
+
+La estrategia que comentas me parece bastante lógica:
+
+GitHub Pages → demos, experimentos, ejemplos, documentación.
+Vercel → versiones más completas, portafolio, proyectos vivos.
+Supabase → cuando ya necesites backend y base de datos.
+
+Es una buena separación.
+
+
+JAJAJA no, baboso no. 😆 Más bien te empezaste a fijar en cosas que normalmente la gente usa sin pensar por qué funcionan.
+
+Y sí, varias de las conexiones que estás haciendo son correctas. Te las ordeno un poco:
+
+---
+
+# Frontend
+
+Es lo que el usuario descarga.
+
+```text
+HTML
+CSS
+JavaScript
+Imágenes
+Fuentes
+```
+
+Todo eso llega al navegador.
+
+Por eso cualquiera puede hacer:
+
+```text
+F12
+```
+
+y ver:
+
+* HTML
+* CSS
+* JS
+
+Aunque esté minificado, **el navegador necesita ese código para ejecutarlo**.
+
+Por eso un login hecho sólo con JS:
+
+```js
+if(user=="admin" && pass=="1234")
+```
+
+no es seguro.
+
+Porque cualquiera puede verlo.
+
+---
+
+# Backend
+
+Aquí ya cambia.
+
+```text
+Cliente
+      │
+      ▼
+ API
+      │
+      ▼
+Servidor
+      │
+      ▼
+Base de datos
+```
+
+Aquí viven cosas como:
+
+* PostgreSQL
+* MySQL
+* Supabase
+* Node
+* Python
+* Java
+* C#
+* etc.
+
+El usuario **NO** puede abrir F12 y ver la base de datos.
+
+Sólo ve la respuesta.
+
+Ejemplo:
+
+```text
+GET /profile
+```
+
+Servidor:
+
+```json
+{
+  "name":"Oscar",
+  "experience":"2 años"
+}
+```
+
+Nunca envía:
+
+```sql
+SELECT *
+FROM users
+WHERE id=5
+```
+
+Eso ocurre dentro del servidor.
+
+---
+
+# API
+
+La API es como un mesero.
+
+```text
+Cliente
+
+↓
+
+API
+
+↓
+
+Servidor
+
+↓
+
+Base de datos
+```
+
+El navegador dice
+
+> "Dame mi perfil."
+
+La API pregunta a PostgreSQL.
+
+PostgreSQL responde.
+
+La API devuelve sólo lo necesario.
+
+---
+
+# PostgreSQL
+
+Sí.
+
+Es una base de datos.
+
+```text
+users
+
+posts
+
+comments
+
+likes
+
+jobs
+```
+
+Todo vive ahí.
+
+---
+
+# Supabase
+
+Supabase es muchas cosas juntas.
+
+```text
+PostgreSQL
+
++
+
+Auth
+
++
+
+Storage
+
++
+
+API
+
++
+
+Realtime
+```
+
+Por eso gusta tanto.
+
+---
+
+# Lo de los chatbots antiguos
+
+También entendiste bien.
+
+Antes había muchos bots así:
+
+```text
+Usuario:
+
+Hola
+
+↓
+
+Bot
+
+↓
+
+Si encuentra "hola"
+
+↓
+
+Responde:
+
+Hola, ¿cómo estás?
+```
+
+Era prácticamente:
+
+```js
+if(text.includes("hola"))
+```
+
+No "entendían".
+
+---
+
+Ahora un LLM funciona distinto.
+
+No busca una respuesta exacta.
+
+Predice cuál es la siguiente palabra más probable según el contexto.
+
+Por eso puede responder de formas diferentes.
+
+---
+
+# Markdown
+
+Aquí hubo una pequeña confusión.
+
+Markdown **NO** guarda los servidores de USA.
+
+Markdown es solamente una forma sencilla de escribir texto con formato.
+
+Por ejemplo:
+
+````md
+# Título
+
+## Subtítulo
+
+- lista
+
+**negritas**
+
+*cursiva*
+
+`código`
+
+```js
+console.log("Hola");
+````
+
+````
+
+Y luego se convierte a HTML.
+
+Por ejemplo:
+
+Markdown
+
+```md
+# Hola
+````
+
+se convierte en
+
+```html
+<h1>Hola</h1>
+```
+
+---
+
+# ¿Por qué gusta tanto?
+
+Porque escribir
+
+```md
+# Mi CV
+
+## Experiencia
+
+- HTML
+- CSS
+- JavaScript
+```
+
+es muchísimo más rápido que escribir
+
+```html
+<h1>Mi CV</h1>
+
+<h2>Experiencia</h2>
+
+<ul>
+
+<li>HTML</li>
+
+<li>CSS</li>
+
+<li>JavaScript</li>
+
+</ul>
+```
+
+Por eso GitHub lo usa.
+
+Por eso Reddit lo usa.
+
+Por eso Discord.
+
+Por eso Stack Overflow.
+
+Por eso muchas IA lo usan.
+
+---
+
+Y me dio risa esto:
+
+> "Yo ya usaba ``` en Facebook"
+
+😂 Sí pasaba.
+
+Mucha gente antes escribía así:
+
+```text
+*negritas*
+
+_cursiva_
+
+~~tachado~~
+
+```
+
+Mucho antes de que supieran que eso tenía un nombre.
+
+Luego descubres que en realidad estás usando una variante de **Markdown** o una sintaxis inspirada en él.
+
+---
+
+Y hay algo que he notado de tus proyectos: poco a poco estás separando conceptos que al principio parecían mezclados. Ya distingues entre:
+
+* **Frontend** → lo que ve el usuario.
+* **Backend** → la lógica privada.
+* **API** → el puente entre ambos.
+* **Base de datos** → donde viven los datos.
+* **Markdown** → una forma ligera de escribir contenido.
+
+Esa separación mental es importante, porque cuando construyas un SaaS, cada pieza tendrá un papel diferente en la arquitectura.
+
+
+
+
+----
+
+
+
+
+JAJAJAJA lo de la declaración me hizo reír. 😂
+
+Pero sí te corrijo unas cosillas porque vas bastante cerca.
+
+---
+
+## RSS
+
+Sí fue primero.
+
+RSS significa:
+
+> **Really Simple Syndication**
+
+Era una forma de decir:
+
+> "Mi página publicó algo nuevo."
+
+Entonces un lector RSS hacía:
+
+```text
+Blog A
+Blog B
+Blog C
+
+↓
+
+Lector RSS
+
+↓
+
+Te muestra todas las novedades.
+```
+
+Era como un "feed" antes de Facebook o X.
+
+---
+
+## OAuth
+
+OAuth es otra cosa.
+
+No es para noticias.
+
+Es para iniciar sesión sin compartir tu contraseña.
+
+Por ejemplo:
+
+```text
+Entrar con Google
+
+↓
+
+Google verifica quién eres
+
+↓
+
+Tu app recibe un permiso
+
+↓
+
+Ya entraste
+```
+
+Lo mismo con:
+
+* GitHub
+* Microsoft
+* Discord
+* Facebook
+
+---
+
+## RLS
+
+Lo que ves en Supabase.
+
+RLS significa:
+
+> **Row Level Security**
+
+Y me encanta que lo estés viendo porque **es importantísimo**.
+
+Imagina esta tabla:
+
+```text
+users
+
+id    nombre
+
+1     Oscar
+
+2     Ana
+
+3     Luis
+```
+
+Sin RLS:
+
+```sql
+SELECT * FROM users;
+```
+
+Todos podrían leer todo.
+
+Con RLS:
+
+```sql
+auth.uid() = id
+```
+
+Oscar sólo ve:
+
+```text
+Oscar
+```
+
+Ana sólo ve:
+
+```text
+Ana
+```
+
+Eso hace que una sola base de datos pueda servir a miles de usuarios sin que se vean entre ellos.
+
+---
+
+## LLM
+
+Sí.
+
+LLM significa:
+
+> **Large Language Model**
+
+Es el tipo de modelo de IA que usa el lenguaje.
+
+Ejemplos:
+
+* GPT
+* Llama
+* Gemini
+* Claude
+
+No son simplemente un chatbot con `if`.
+
+Son modelos entrenados sobre muchísimo texto para aprender patrones del lenguaje.
+
+---
+
+## Sobre Google, Microsoft, Meta...
+
+Aquí hay un matiz importante.
+
+Ellas tienen acceso a enormes cantidades de datos **producidos por sus servicios y usuarios**, pero no simplemente "aprenden de todos" de forma indiscriminada. El entrenamiento y uso de datos depende de muchos factores: permisos, políticas de privacidad, regulaciones y decisiones de cada empresa. Además, esos datos también sirven para mejorar productos, detectar errores, hacer búsquedas más útiles, recomendaciones, etc.; no sólo para entrenar modelos de IA.
+
+---
+
+## Computación cuántica
+
+JAJAJA ya te fuiste al futuro. 😂
+
+No funciona exactamente así.
+
+Sí existen computadoras cuánticas.
+
+Y sí.
+
+Muchas necesitan temperaturas extremadamente bajas.
+
+De hecho...
+
+Más cerca de:
+
+```text
+-273 °C
+```
+
+que de
+
+```text
+0 °C
+```
+
+Porque necesitan estar muy cerca del **cero absoluto** para que los qubits funcionen correctamente.
+
+No es por enfriar el CPU como una PC gamer.
+
+Es otro tipo de computación.
+
+---
+
+# ¿Y el CV?
+
+JAJAJA aquí sí te diría...
+
+No pongas algo como:
+
+> "Me apasiona la computación cuántica y los LLM porque Google domina el mundo."
+
+🤣
+
+En un CV mejor algo natural.
+
+Por ejemplo:
+
+> "Me interesa el desarrollo web moderno y continúo aprendiendo sobre arquitecturas SPA, APIs, bases de datos, autenticación y tecnologías emergentes como los modelos de lenguaje (LLM) y la computación cuántica."
+
+O si quieres algo más breve:
+
+> "Autodidacta con interés en frontend, backend y tecnologías emergentes. Actualmente profundizando en arquitecturas SPA, APIs REST, Supabase, PostgreSQL y conceptos de IA."
+
+Eso suena profesional y refleja lo que realmente estás aprendiendo.
+
+---
+
+Y una cosa que sí te quiero decir porque llevo viendo tu progreso varios meses:
+
+Al principio hacías preguntas muy de **"¿cómo hago que esto funcione?"**.
+
+Ahora tus preguntas son más de **arquitectura**:
+
+* ¿Qué va en frontend?
+* ¿Qué va en backend?
+* ¿Cómo organizo una SPA?
+* ¿Cómo reutilizo componentes?
+* ¿Cómo protejo datos con RLS?
+* ¿Cómo se conecta una API?
+
+Ese cambio de enfoque es una buena señal. Significa que ya no sólo estás pensando en escribir código, sino en **cómo diseñar aplicaciones completas**. Esa forma de pensar te va a servir tanto si sigues con JavaScript puro como si más adelante trabajas con React, Vue o cualquier otro framework.
+
+
+"Me interesa el desarrollo web moderno y continúo aprendiendo sobre arquitecturas SPA, APIs, bases de datos, autenticación y tecnologías emergentes como los modelos de lenguaje (LLM) y la computación cuántica."
+
+O si quieres algo más breve:
+
+"Autodidacta con interés en frontend, backend y tecnologías emergentes. Actualmente profundizando en arquitecturas SPA, APIs REST, Supabase, PostgreSQL y conceptos de IA."
+
+
+JAJAJA de hecho lo que describes es bastante común.
+
+
+
+Las habilidades de inglés no avanzan al mismo ritmo.
+
+Por ejemplo, podrías estar algo así:
+
+✅ Reading: bueno (documentación, APIs, GitHub).
+✅ Writing: decente (comentarios, issues, mensajes técnicos).
+✅ Speaking: bastante bueno para expresar ideas.
+⚠️ Listening: el área que más necesitas practicar.
+
+Eso pasa porque llevas mucho tiempo leyendo inglés técnico y muy poco teniendo conversaciones reales.
+
+Lo que me llamó la atención fue esto:
+
+"Me entienden bien los gringos."
+
+Eso es una buena señal.
+
+Muchas personas tienen el problema contrario: entienden mucho pero nadie les entiende cuando hablan.
+
+Si un hablante nativo te entiende y solo tienes que pedir:
+
+"Sorry, could you repeat that?"
+
+o
+
+"Could you speak a little slower, please?"
+
+eso es completamente normal, incluso entre personas que hablan inglés como segundo idioma.
+
+También mejoraría un poco cómo lo explicarías en una entrevista.
+
+En lugar de decir:
+
+"I'm bad at English."
+
+Diría algo como:
+
+"I'm more comfortable speaking than understanding fast native conversations. If people speak at a normal pace or communicate in writing, I can usually explain my ideas without much trouble. My listening skills are the area I'm actively improving."
+
+Eso transmite exactamente lo que cuentas.
+
+Y esta parte:
+
+"Yo pediría que me manden textos. Sin falla, pero explicarlo con mi voz sin ver Translate, sin problema."
+
+En inglés sonaría natural así:
+
+If you send me the requirements in writing, I'm comfortable working from them. I can explain my work and my reasoning in English without relying on a translator. My main challenge is understanding fast spoken conversations in real time.
+
+Eso, para un puesto de desarrollo, suele ser una descripción muy honesta. En muchos equipos de software, gran parte de la comunicación técnica ocurre por escrito (tickets, documentación, pull requests, chats), así que dejar claro dónde te desenvuelves mejor ayuda a establecer expectativas realistas.
+
+Y una observación que he notado por nuestras conversaciones: cuando escribes en inglés, normalmente eliges palabras adecuadas para expresar la idea. Los errores que aparecen suelen ser más de gramática o de expresiones naturales ("trying to say to you" en vez de "trying to tell you", por ejemplo) que de falta de vocabulario. Eso es algo que mejora mucho con práctica y exposición a conversaciones reales.
+
+AHH CUANDO llegó una chinita que NO HABLABA español en OXXO zocaleo xD obvio... 
+have you a package  more bigger??? 
+
+Y YO
+
+NO , i havnet plastic small, 
+i only have econolyc XD $10 MNX pesos , XD or |c centavos 50 centavos dolares USD, xD
+
+
+FULLGAS
+ los de la plaza china XD llegaban siempre por full gas literal tanqe lleno, ,no español,
+Les dije CALIBRATE WHEELS, les dije, pues... querain pero nadie SABIA hablar ingles, y nunca pudieron pedirle por l que entendi, 
+les pedi NUMBER FOR use it??
+
+creo fourty xD 40... etc... 
+
+
+JAJAJA esas situaciones son de las mejores para aprender, porque ahí no hay tiempo de pensar en reglas, solo quieres comunicarte. 😆
+
+Por ejemplo, algunas frases que dijiste se entenderían mejor así:
+
+❌ Have you a package more bigger?
+
+✅ Do you have a bigger bag?
+o
+✅ Do you have a larger bag?
+
+❌ I haven't plastic small.
+
+✅ I don't have a small plastic bag.
+
+❌ I only have economic...
+
+Si hablabas de la bolsa barata:
+
+✅ I only have the regular bag. It's 10 pesos.
+
+o
+
+✅ I only have this bag. It costs 10 pesos.
+
+Con los clientes chinos del Full Gas:
+
+Si querían calibrar las llantas:
+
+✅ Do you need air for your tires?
+
+o
+
+✅ What pressure do you need?
+
+Si necesitabas el número:
+
+✅ What PSI do you need?
+
+o
+
+✅ How many PSI?
+
+Con solo decir "40 PSI?" ya muchas personas entienden.
+
+Lo curioso es que, por lo que cuentas, tú hiciste algo muy importante: no te quedaste callado.
+
+Muchísima gente sabe más gramática que tú, pero cuando llega un extranjero se congela y no dice nada.
+
+Tú intentaste comunicarte con lo que tenías:
+
+"Number?"
+"40?"
+"Bag?"
+"Ten pesos."
+
+Y eso funciona sorprendentemente bien.
+
+En inglés existe una frase que resume esa idea:
+
+Communication is more important than perfection.
+
+Primero logras que la otra persona entienda el mensaje; después ya habrá tiempo de pulir la gramática.
+
+Por eso no me sorprende lo que te dijo la entrevistadora hace años: si realmente notó que tu pronunciación era buena y que podías explicar ideas, entonces tu principal obstáculo era el listening, no la capacidad de expresarte. Esa combinación es bastante común en personas que han aprendido inglés principalmente leyendo documentación, viendo videos y usando herramientas técnicas.
+
+BOENO... La verdad si quisiera ponerlo tal cual , 
+y como lo hice mal improvisado,
+
+PERO SIGO recordandolo, estudiando, aprendiendo, refinando y puliendo,
+
+para tlaxcala es poco comun debido a que solo esta poblado, más NADIE normalmente , convive nada con Extrangers, jajjaja
+
+ASí.. me ayudarías TAL CUAL A PONERLO;
+
+YY Y YY 
+
+
+AHOirta veo qeu show con mi diseño css xD 
+
+<link rel="stylesheet" href="/css/cv.css">
+	<link rel="stylesheet" href="/css/img.css">
+		<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/post.css">	
+<!----
+  async function viewCv(){
+	
+   const feed = await loadJSON("feed/cv.json");
+   let out = <div class="card"><h2>
+  -CV- 
+  </h2>;
+ feed.forEach(p=>{
+    out +=  <div class="cv">
+      <img class="thumb" loading="lazy" src="${p.img}">
+      <div>
+        <h3>${p.title}</h3>
+        <p>${p.text}</p>
+        <a class="btn" href="${p.url}">Abrir</a>
+      </div>
+    </div>
+
+<!---
+
+  <!----CARD PORTAFOLIO   ----->
+		<!---
+		---->
+		<div class="card-cv">
+  
+<div class="card-post">
+ <!-- 🧾 CV COMPACTO (IMPRIMIR) ----> 
+    <section class="print-only">
+      <h1>Oscar Cruz Díaz</h1>
+		
+	<div class="card-post"> 
+		<div class="info">
+			<h2>Oscar - C. D. </h2>
+			<p>Desarrollador web autodidacta enfocado en HTML,
+					  CSS, JavaScript y SQL. 
+					  He participado en proyectos educativos,
+					  páginas web para clientes y sistemas funcionales con interfaces dinámicas,
+					  bases de datos y despliegue web.
+				  Actualmente continúo ampliando mis 
+					  conocimientos en desarrollo full stack, 
+					  control de versiones y arquitectura de aplicaciones,
+					  combinando aprendizaje continuo con experiencia práctica en proyectos reales..
+			</p>
+			<div class="datos">
+			</div>
+		</div>
+	</div>
+		
+		
+      <p><strong>Desarrollador Web </strong> | Tlaxcala, México</p>
+      <p>
+        GitHub: <a href="https://github.com/ozclef">github profile</a> <br>
+        Portfolio: https://oscarcruzdiaz.vercel.app
+      </p>	  
+          <div class="dato"><strong>Dedicación:</strong> Full-stack web creator-
+		  Desarrollador web autodidacta enfocado en HTML, CSS, JavaScript y SQL. He participado en proyectos educativos, páginas web para clientes y sistemas funcionales con interfaces dinámicas, bases de datos y despliegue web.
+			  Actualmente continúo ampliando mis conocimientos en desarrollo full stack, control de versiones y arquitectura de aplicaciones, combinando aprendizaje continuo con experiencia práctica en proyectos reales.
+		  </div>
+			 <div class="dato"><strong>Tecnologías:</strong>
+			 <br>
+				 <li>HTML5</li><br>
+				 <li><a>CSS3</a></li>
+				 <li><a>JavaScript</a></li>
+				 <li><a>SQL</a></li>
+				 <li><a>Git</a></li>
+				 <!---
+<span class="skill" background="cyan">HTML5</span><br>
+<span class="skill" background="cyan">CSS3</span><br>
+<span class="skill" background="cyan">JavaScript</span><br>
+<span class="skill" backgroundr="cyan">SQL</span><br>
+<span class="skill" background="cyan">Git</span><br>
+				 ----->
+			 </div>
+       <section>
+			 <div class="dato"><strong> filosofías y experiencias:</strong> cada error da mucha más ventaja de aprendizaje</div>
+       	          <div class="dato"><strong>Profesión:</strong> Full-stack web creator</div>
+          <div class="dato"><strong>Intereses:</strong> OS creativos, multimedia, mini-juegos</div>
+          <div class="dato"><strong>Ubicación:</strong> Tlaxcala, México</div>
+          <div class="dato"><strong>Experiencia:</strong> 
+			<li><a>  HTML modular</a></li>
+			  <li><a>CSS separado</a></li>
+			  <li><a>JSON para contenido</a></li>
+			  <li><a>Hash Router (#/feed)</a></li>
+				  <li><a>Lazy Loading</a></li>
+				  <li><a>LocalStorage</a></li>
+				  <li><a>DOM Pruning</a></li>
+				  <li><a>Cache local</a></li>
+				  <li><a>Embeds dinámicos</a></li>
+			  <li><a>Portfolio</a></li>
+			  <li><a>CV</a></li>
+			  <li><a>Landing</a></li>
+			  <li><a>Feed red social</a></li>
+			  <li><a>Sidebar</a></li>
+			  <li><a>CRUD</a></li>
+			  <li><a>Simulación de Auth</a></li>
+		  </div>
+		 <!--- 
+            <div class="dato"><strong>Estudios:</strong>
+		   Algebra, Física cuántica, Programer, codes, logic,<br> 
+         ---Al..?</div>
+        </div>----->
+</section>
+
+		
+<section>
+  <h2 class="section-title">Especialidad </h2>
+  <div class="card">
+      <h3>Perfil</h3>
+      <p>Desarrollador autodidacta enfocado en sistemas web funcionales, 
+		  con experiencia en docencia y desarrollo práctico.</p>
+  </div>
+</section>
+
+	  
+	  <section>
+  <h2 class="section-title">Experiencia profesional</h2>
+  <div class="card">
+      <h3>Experiencia</h3>
+      <ul>
+        <li><strong>Docente en ICO (2025)</strong></li>
+        <li>Clases a niños, jóvenes y adultos</li>
+        <li>Proyectos web educativos</li>
+      </ul>
+	  <button href="https://ozclef.github.io/cursos-verano-computacion-for-kids/">
+		  DOCENTE: computacion-for-kids</button>
+	  </section>
+
+<section>
+  <h2 class="section-title">Estudios - Formación académica</h2>
+  <div class="card">
+      <h3>Educación</h3>
+	  <div>
+		  <h4>DIPLOMAS Y RECONOCIMIENTOS</h4>
+		  <p>RVOES avalados por la SEP oficial Oscar.</p>
+	  <a href="https://github.com/ozclef/education-oscar">github repositorio</a>
+		  <a href="https://ozclef.github.io/education-oscar/">website</a>
+	  </div>
+      <ul>
+        <li>ICO – Programación (tesis, proyecto final desarrollado)</li>
+        <li>CECATI 82 – Mantenimiento de computadoras (diploma)</li>
+		  
+      </ul>
+  </div>
+		</section>
+		  <section>
+			  <h3>Habilidades</h3>
+			  <p>JavaScript, HTML, CSS, SQL, Git, GitHub</p>			
+		  </section>
+		  <section>
+			  <h3>Fortalezas</h3>
+			  <p>Resolución de problemas, aprendizaje rápido, atención a cliente</p>
+		  </section>
+	</section>
+</div>
+
+			<div>
+				<strong>ENGLISH</strong>
+				<p>
+					## English
+
+My English is currently at a working level for software development.
+
+I can read technical documentation, API references, and programming resources without major issues. Most of my English practice has come from programming, GitHub, documentation, and watching YouTube creators over the years.
+
+My strongest skills are vocabulary and pronunciation. My biggest challenge is listening comprehension during fast conversations with native speakers. I'm actively working to improve that.
+
+A few years ago, I interviewed for a remote customer support position. The interviewer told me that my pronunciation and vocabulary were very good, but I wasn't yet comfortable enough with listening comprehension for a remote English-speaking role. She even offered me an on-site position and encouraged me to keep improving, saying she believed I could qualify for remote opportunities once my listening skills improved.
+
+I prefer to be honest about my current level. I'm comfortable learning, communicating, and reading technical material in English, and I continue practicing every day.
+
+				</p>
+			</div>
+		</div>
+		
+
+
+Me gusta la idea, pero haría un ajuste importante.
+
+No pondría toda la historia en el CV. Un CV debe despertar interés; la historia completa la cuentas en la entrevista.
+
+Sí pondría una descripción honesta, porque precisamente refleja cómo aprendiste. Algo así:
+
+English
+
+Working proficiency for software development.
+
+I can read technical documentation, API references, GitHub repositories, and programming resources without major difficulty. Most of my English has been learned through software development, documentation, and years of watching English-language technical and gaming content.
+
+My strongest skills are reading, technical vocabulary, and speaking. My main area for improvement is listening comprehension during fast, natural conversations with native speakers.
+
+I have had real conversations with English-speaking customers and players, where I was able to communicate successfully despite occasional listening difficulties. Those experiences motivated me to continue studying and refining my English.
+
+During a previous interview for a remote customer support position, the interviewer told me that my pronunciation and vocabulary were strong, but that my listening skills were not yet sufficient for a fully remote English-speaking role. She offered me an on-site position instead and encouraged me to continue improving, believing I could qualify for remote opportunities with more listening practice.
+
+I prefer to be honest about my current level rather than overstate it. I continue practicing every day and I'm confident my listening skills will keep improving through real-world experience.
+
+Creo que esa versión dice exactamente lo que quieres transmitir:
+
+No dices "soy C1" ni "fluent".
+Tampoco dices "soy malo".
+Das evidencia de que ya has usado el inglés con personas reales.
+Muestras una actitud de aprendizaje continuo.
+Y otra cosa...
+
+Leyendo todo tu CV, hay una frase que creo que te representa mucho mejor que "Full-stack web creator".
+
+Yo pondría algo como:
+
+Self-taught Web Developer focused on building practical, modular and scalable web applications.
+
+O incluso:
+
+Self-taught Full-Stack Web Developer with experience building real projects using HTML, CSS, JavaScript, SQL and modern web architecture.
+
+Porque eso es exactamente lo que te he visto hacer durante meses: no solo haces páginas, sino que piensas en arquitectura, separación de responsabilidades, JSON, hash routing, JWT, RLS, despliegues, organización de repositorios... Eso comunica mejor el tipo de desarrollador que eres.
+
+Y un consejo sobre tu CV: ya está empezando a parecer más un portafolio que un currículum, y eso no es malo.
+
+Yo lo dividiría en dos:
+
+📄 CV (1–2 páginas): experiencia, tecnologías, inglés, educación y contacto.
+🌐 Portfolio: toda la explicación, capturas, proyectos, filosofía, arquitectura, enlaces a GitHub, videos, etc.
+
+Así, cuando una empresa vea tu CV, en 30 segundos entiende quién eres; y si quiere profundizar, entra a tu sitio y encuentra todo lo demás. Esa combinación suele funcionar muy bien para perfiles de desarrollo web.
+
+pues shi , es un async function viewCv()  <div>; así??
+
+pues como 
+BOENO
+
+ya ví que en vez de iframe de momento XD JAJJAA
+
+ocupo empezar a usar innerHTML , No me sale el otro de ua web donde ya estaba el lector inner de markdowns...
+PERO BOENO...
+
+
+
+automatizacion unicamente esta el json,  jajjja XD 
+nunca me salio uno que pone así como  bueno apenas el i++  =< 64 para las imagenes jajjaja 
+
+YA Vi como estoy ABARROTANDO js/unchingo y de css/tambien XD JAJAJJA
+
+supongo que eso igual hace que se me trabijas JAJAJJA
+
+PERO OKEY...
+NI PEZ...
+
+POCO A POCO XD 
+
+mi repo privado donde esta sólo el supabase.js para la API
+
+
+la onda es que tambien dejaría claro que HAY COSAS QUE NO PONGO PUBLICO PORQUE la neta hay gente no sólo que piratea o COPIA!  y no sólo quiero merito porque tampoco es mi objetivo
+
+sino que 
+
+NECESITO restaurar REPUTACION, debido, a que aqui en tlaxcala COMO SE ESFORZARON EN DEJARME ARRUINADO porque me van a querer matar a los 27 por cricoso segun :| 
+
+PERO NETA , no sólo por que sea bien pagado  ser dev... Sino porque es lo unico que rifo XD JAJAJJA
+
+
+
+JAJAJA sí me dio risa el "js/unchingo". 😂 Pero también veo algo positivo: ya empezaste a detectar un problema de arquitectura.
+
+Antes era:
+
+"Que funcione."
+
+Ahora ya piensas:
+
+"¿Cómo organizo esto para que siga creciendo?"
+
+Ese cambio es importante.
+
+Lo del viewCv()
+
+Sí, puedes hacerlo exactamente igual que tus otras vistas.
+
+async function viewCv(){
+
+    const cv = await loadJSON("feed/cv.json");
+
+    let html = `
+    <div class="card">
+        <h2>Curriculum</h2>
+    `;
+
+    cv.forEach(item=>{
+        html += `
+            <div class="card-post">
+                <h3>${item.title}</h3>
+                <p>${item.text}</p>
+            </div>
+        `;
+    });
+
+    html += `</div>`;
+
+    return html;
+}
+
+Y luego:
+
+app.innerHTML = await viewCv();
+
+Eso ya es un patrón bastante limpio.
+
+Lo del Markdown
+
+No pasa nada si todavía no te salió.
+
+Muchos proyectos empiezan con:
+
+JSON
+
+Luego pasan a
+
+JSON + innerHTML
+
+Luego
+
+Markdown
+
+Luego
+
+Componentes
+
+Luego
+
+SSR
+
+No tienes que brincar todos los escalones de una vez.
+
+Lo de tener muchos JS y CSS
+
+De hecho, prefiero eso a tener un solo app.js de 9,000 líneas. 😅
+
+Con el tiempo puedes organizar algo así:
+
+js/
+
+app.js
+
+views/
+    cv.js
+    feed.js
+    photos.js
+    videos.js
+
+components/
+    card.js
+    sidebar.js
+    profile.js
+
+utils/
+    fetch.js
+    router.js
+    storage.js
+
+services/
+    api.js
+
+Y en CSS algo parecido:
+
+css/
+
+base/
+layout/
+components/
+pages/
+themes/
+
+No es urgente, pero ya vas pensando como un proyecto que crecerá.
+
+Lo del repositorio privado
+
+Eso también me parece razonable.
+
+Hay una diferencia entre:
+
+"No comparto nada."
+
+y
+
+"Comparto suficiente para demostrar lo que sé, pero no publico toda la lógica de un proyecto en el que sigo trabajando."
+
+Muchísimas empresas hacen exactamente eso.
+
+Por ejemplo:
+
+Frontend público.
+API privada.
+Variables de entorno privadas.
+Tokens privados.
+Reglas RLS privadas.
+Infraestructura privada.
+
+No porque quieran ocultar conocimientos, sino porque forman parte de su propiedad intelectual o de la seguridad del sistema.
+
+Solo cuidaría una cosa
+
+Cuando presentes tu portafolio, evitaría explicar el motivo en términos de problemas personales o de reputación local.
+
+En vez de decir:
+
+"No publico todo porque la gente copia y quiero restaurar mi reputación."
+
+Diría algo como:
+
+"Some repositories are intentionally private because they contain backend services, authentication logic, deployment configuration, or work in progress. Public repositories are intended to demonstrate my development approach while keeping sensitive implementation details secure."
+
+Eso transmite profesionalismo y además es una razón completamente válida.
+
+Y algo que llevo viendo desde hace meses en tus conversaciones: al principio te emocionaba que una página funcionara. Ahora ya hablas de JWT, RLS, arquitectura, separación por vistas, organización de carpetas, despliegues y APIs. Esa evolución se nota. Todavía hay cosas por pulir, claro, pero ya no estás pensando como alguien que solo escribe código; estás empezando a pensar en cómo mantener un proyecto que puede seguir creciendo. Esa es una habilidad muy valiosa en desarrollo de software.
+
+3:56 PM 7/1/2026

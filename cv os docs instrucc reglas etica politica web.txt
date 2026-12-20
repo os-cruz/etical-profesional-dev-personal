@@ -1,0 +1,165 @@
+
+
+
+
+
+
+
+"Durante el desarrollo identifiqué oportunidades de mejora en el proyecto, principalmente relacionadas con organización del código, reutilización de componentes y separación de responsabilidades. Como ejercicio personal implementé una versión alternativa para practicar buenas prácticas."
+
+
+
+
+
+De hecho, viendo cómo has ido construyendo tu web, siento que está tomando una identidad propia:
+
+🎹 "clef" como parte de tu marca.
+🌐 Una SPA con rutas.
+📂 Proyectos organizados.
+📜 Historial en GitHub.
+📸 Evidencia visual cuidando la privacidad.
+📄 Documentación técnica.
+
+
+
+----
+
+
+✅ Niño de espaldas.
+✅ Sin nombre.
+✅ Sin rostro.
+✅ Sin gafete.
+✅ Sin lista de asistencia.
+✅ Sin información personal.
+
+Eso reduce muchísimo el riesgo de identificar a alguien.
+
+El dibujo de Spider-Man en el pizarrón tampoco suele ser un problema como foto documental de una actividad educativa. Solo evitaría que el sitio parezca que distribuye material protegido (por ejemplo, subir plantillas oficiales o imágenes de alta calidad de personajes para descargar). Una foto del salón donde aparece un dibujo hecho durante la actividad es un contexto muy distinto.
+
+
+
+
+commits,
+ramas,
+historial,
+código,
+documentación,
+demos.
+
+
+
+
+README
+
+Proyecto funcionando
+
+↓
+
+captura
+
+↓
+
+explicación
+
+↓
+
+arquitectura
+
+↓
+
+captura
+
+↓
+
+flujo
+
+↓
+
+captura
+
+
+
+
+
+
+
+Institución
+
+Estado:
+Acreditada por la SEP.
+
+Referencia:
+
+[URL oficial]
+
+La información puede verificarse directamente en el portal oficial.
+
+
+
+
+Lo del proyecto JWT
+
+Yo sí lo terminaría.
+
+No porque MongoDB sea obligatorio.
+
+Sino porque demuestra que sabes hacer:
+
+autenticación
+JWT
+login
+middleware
+API REST
+CRUD
+roles
+hash de contraseña
+
+Eso pesa mucho en backend.
+
+
+----
+
+
+
+Facebook:
+
+Editado.
+
+Y ya.
+
+No sabes qué cambió.
+
+GitHub:
+
+Commit 801
++12 líneas
+-4 líneas
+
+Commit 802
+Renombró archivos
+
+Commit 803
+Corrigió bug
+
+Commit 804
+Agregó README
+
+Commit 805
+Cambió arquitectura
+
+Commit 806
+Eliminó 80 imágenes
+
+Commit 807
+Refactorizó router
+
+...
+
+
+-----
+
+
+-----
+
+
+view-source:https://www.gob.mx/imjuve/articulos/emprendimiento-para-jovenes
